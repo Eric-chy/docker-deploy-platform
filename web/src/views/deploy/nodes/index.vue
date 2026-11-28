@@ -10,7 +10,8 @@ import {
   type Node
 } from "@/api/deploy";
 import { ElMessageBox } from "element-plus";
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
+import { hasPerms } from "@/utils/auth";
 
 defineOptions({ name: "DeployNodes" });
 
@@ -24,6 +25,7 @@ const form = reactive({
 });
 const editingId = ref<number | null>(null);
 const saving = ref(false);
+const canManageNode = computed(() => hasPerms("*:*:*"));
 
 async function loadData() {
   loading.value = true;
@@ -121,7 +123,7 @@ onMounted(loadData);
             {{ $tt("每台目标机器运行一个节点服务") }}
           </p>
         </div>
-        <el-button type="primary" @click="openCreate">{{
+        <el-button v-if="canManageNode" type="primary" @click="openCreate">{{
           $tt("新建节点")
         }}</el-button>
       </div>
@@ -143,12 +145,16 @@ onMounted(loadData);
       </el-table-column>
       <el-table-column :label="$tt('操作')" width="150" fixed="right">
         <template #default="{ row }">
-          <el-button size="small" @click="openEdit(row)">{{
+          <el-button v-if="canManageNode" size="small" @click="openEdit(row)">{{
             $tt("编辑")
           }}</el-button>
-          <el-button size="small" type="danger" @click="handleDelete(row)">{{
-            $tt("删除")
-          }}</el-button>
+          <el-button
+            v-if="canManageNode"
+            size="small"
+            type="danger"
+            @click="handleDelete(row)"
+            >{{ $tt("删除") }}</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
