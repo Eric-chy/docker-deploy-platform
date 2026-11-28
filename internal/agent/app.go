@@ -37,7 +37,9 @@ func (app *App) Routes() http.Handler {
 	router.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
 		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": Version})
 	})
+	router.Get("/api/containers", app.listContainers)
 	router.Post("/api/deploy", app.deploy)
+	router.Get("/api/terminal", app.terminal)
 	router.Post("/api/rotate-key", app.rotateKey)
 	router.Post("/api/rollback", app.notImplemented)
 	return router

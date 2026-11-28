@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -30,6 +31,13 @@ type NodeHealthResponse struct {
 
 type NodeRotateKeyRequest struct {
 	APIKey string `json:"api_key"`
+}
+
+type NodeContainer struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Image  string `json:"image"`
+	Status string `json:"status"`
 }
 
 type NodeClient struct {
@@ -127,4 +135,27 @@ func (client *NodeClient) RotateKey(ctx context.Context, endpoint, currentAPIKey
 		return fmt.Errorf("node did not rotate api key")
 	}
 	return nil
+}
+
+func (client *NodeClient) Containers(ctx context.Context, endpoint, apiKey, project string) ([]NodeContainer, error) {
+	httpRequest, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"/api/containers?project="+url.QueryEscape(project), nil)
+	if err != nil {
+		return nil, err
+	}
+	httpRequest.Header.Set("Authorization", "Bearer "+apiKey)
+
+	httpResponse, err := client.client.Do(httpRequest)
+	if err != nil {
+		return nil, err
+	}
+	defer httpResponse.Body.Close()
+	if httpResponse.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("node returned %d", httpResponse.StatusCode)
+	}
+
+	var containers []NodeContainer
+	if err := json.NewDecoder(httpResponse.Body).Decode(&containers); err != nil {
+		return nil, fmt.Errorf("decode node response: %w", err)
+	}
+	return containers, nil
 }

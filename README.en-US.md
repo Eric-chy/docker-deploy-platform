@@ -18,6 +18,7 @@ Docker Deployment Platform is a lightweight Docker Compose deployment platform f
 - **Deployment execution**: the agent runs Docker Compose `pull` and `up -d --remove-orphans`.
 - **History and diagnostics**: view global or per-project history, versions, status, duration, approver, and detailed output.
 - **Rollback and retry**: roll back to a historical version or retry failed deployments.
+- **Container terminal**: open an interactive terminal from Project Management; only containers belonging to that project are listed.
 - **Role-based access control**: control pages and actions through route permissions; an account can have multiple roles and projects.
 - **Notifications**: built-in DingTalk, Feishu, and WeCom webhook adapters with team and role filtering.
 - **Internationalization**: Chinese and English admin UI.
@@ -77,6 +78,7 @@ The agent runs on a host with Docker access and is responsible for:
 - Atomically switching the `current.yml` symlink after a successful deployment.
 - Attempting to restore the previous `current.yml` after a failed deployment.
 - Retrying result callbacks to the control plane.
+- Providing container list and WebSocket terminal APIs; the control plane authenticates users and proxies the connection.
 
 Example agent data layout:
 
@@ -156,6 +158,7 @@ Core permissions:
 | `deploy:approve`  | Approve Deployment | `/deploy/history`  |
 | `team:view`       | Team Management    | `/deploy/teams`    |
 | `node:view`       | Node Management    | `/deploy/nodes`    |
+| `project:terminal` | Project Terminal | `/deploy/projects` |
 | `account:view`    | Account Management | `/accounts/users`  |
 
 Permission rules:
@@ -278,6 +281,8 @@ The agent's `AGENT_API_KEY` must exactly match the API key saved for the node in
 6. In **Notification Channels**, configure DingTalk / Feishu / WeCom webhooks by team and role.
 7. Start a deployment from the project list and test the approval flow.
 
+To debug a container, open **Project Management**, click **Terminal** on the target project, select a running container and shell, and click **Connect**.
+
 ## Development Mode
 
 Control plane:
@@ -343,6 +348,8 @@ cd web
 pnpm typecheck
 pnpm build
 ```
+
+Open the container terminal from Project Management and run a command to verify output and interaction.
 
 ## Troubleshooting
 

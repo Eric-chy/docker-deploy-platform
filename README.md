@@ -20,6 +20,7 @@ Docker Deployment Platform 是一个面向内网环境的轻量级 Docker Compos
 - **发布执行**：节点服务调用 Docker Compose 执行 `pull` 和 `up -d --remove-orphans`。
 - **历史与诊断**：查看全局或项目发布历史、版本、状态、耗时、审批人和详细输出。
 - **回滚与重试**：支持按历史版本回滚，失败任务可重新发布。
+- **容器终端**：在项目管理中打开指定项目的容器终端，只列出并进入该项目对应的容器。
 - **角色权限**：按路由权限控制页面和操作，账号可绑定多个角色和多个项目。
 - **通知集成**：支持钉钉、飞书、企业微信 Webhook；通知可按项目组和角色过滤。
 - **国际化**：管理界面支持中文和英文。
@@ -79,6 +80,7 @@ Docker Deployment Platform 是一个面向内网环境的轻量级 Docker Compos
 - 发布成功后原子切换 `current.yml` 软链接。
 - 发布失败时尝试恢复上一个 `current.yml`。
 - 将执行结果重试回调给控制面。
+- 提供容器列表和 WebSocket 终端接口，由控制面完成用户鉴权后代理连接。
 
 节点端数据布局示例：
 
@@ -158,6 +160,7 @@ Docker Deployment Platform 是一个面向内网环境的轻量级 Docker Compos
 | `deploy:approve`  | Approve Deployment | `/deploy/history`  |
 | `team:view`       | Team Management    | `/deploy/teams`    |
 | `node:view`       | Node Management    | `/deploy/nodes`    |
+| `project:terminal` | Project Terminal | `/deploy/projects` |
 | `account:view`    | Account Management | `/accounts/users`  |
 
 权限规则：
@@ -278,6 +281,8 @@ go run ./cmd/agent
 4. 在「项目管理」中创建项目，选择项目组、目标节点并填写初始 Compose YAML。
 5. 在「账号管理」中按需要创建角色、账号、勾选权限和项目。
 6. 在「通知渠道」中按项目组和角色配置钉钉 / 飞书 / 企业微信 Webhook。
+
+需要调试容器时，进入「项目管理」，点击目标项目的「终端」，选择该项目运行中的容器和 Shell 后点击「连接」。
 7. 在项目列表中发起发布并测试审批流程。
 
 ## 开发模式
@@ -345,6 +350,8 @@ cd web
 pnpm typecheck
 pnpm build
 ```
+
+容器终端可在「项目管理」中打开，连接后执行命令验证输出和交互。
 
 ## 常见问题
 

@@ -23,6 +23,13 @@ export interface Node {
   status: string;
 }
 
+export interface ProjectContainer {
+  id: string;
+  name: string;
+  image: string;
+  status: string;
+}
+
 export interface ProjectDetail extends Project {
   current_yaml: string;
   node_id: number;
@@ -85,6 +92,9 @@ export const updateProject = (id: number, data: UpdateProjectPayload) =>
 
 export const deleteProject = (id: number) =>
   http.request<{ deleted: boolean }>("delete", `/api/projects/${id}`);
+
+export const listProjectContainers = (id: number) =>
+  http.request<ProjectContainer[]>("get", `/api/projects/${id}/containers`);
 
 export const listTeams = () => http.request<Team[]>("get", "/api/teams");
 

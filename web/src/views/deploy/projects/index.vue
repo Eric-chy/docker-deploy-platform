@@ -24,6 +24,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { hasPerms } from "@/utils/auth";
 import { validateComposeYaml } from "@/utils/compose-yaml";
 import YamlEditor from "@/components/YamlEditor/index.vue";
+import ProjectTerminal from "@/components/ProjectTerminal/index.vue";
 
 defineOptions({ name: "DeployProjects" });
 
@@ -42,6 +43,8 @@ const historyPage = ref(1);
 const historyTotal = ref(0);
 const historyActionLoadingId = ref<number | null>(null);
 const editLoading = ref(false);
+const terminalProject = ref<Project | null>(null);
+const terminalVisible = ref(false);
 
 const createForm = reactive({
   name: "",
@@ -97,6 +100,7 @@ const editDisabled = computed(
 );
 const canManageProject = computed(() => hasPerms("project:create"));
 const canDeployProject = computed(() => hasPerms("deploy:publish"));
+const canUseTerminal = computed(() => hasPerms("project:terminal"));
 
 async function loadData() {
   loading.value = true;
@@ -256,6 +260,11 @@ async function openHistory(row: Project) {
   await loadHistory();
 }
 
+function openTerminal(row: Project) {
+  terminalProject.value = row;
+  terminalVisible.value = true;
+}
+
 async function loadHistory() {
   historyLoading.value = true;
   try {
@@ -412,12 +421,19 @@ onMounted(loadData);
         :label="$tt('最新发布时间')"
         min-width="180"
       />
-      <el-table-column :label="$tt('操作')" width="290" fixed="right">
+      <el-table-column :label="$tt('操作')" width="350" fixed="right">
         <template #default="{ row }">
           <div class="table-actions">
             <el-button size="small" @click="openHistory(row)">{{
               $tt("历史")
             }}</el-button>
+            <el-button
+              v-if="canUseTerminal"
+              size="small"
+              type="success"
+              @click="openTerminal(row)"
+              >{{ $tt("终端") }}</el-button
+            >
             <el-button
               v-if="canManageProject"
               size="small"
@@ -630,6 +646,12 @@ onMounted(loadData);
       />
     </div>
   </el-dialog>
+
+  <ProjectTerminal
+    v-model="terminalVisible"
+    :project-id="terminalProject?.id ?? 0"
+    :project-name="terminalProject?.name ?? ''"
+  />
 </template>
 <style scoped>
 .table-actions {

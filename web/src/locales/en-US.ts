@@ -52,6 +52,13 @@ export default {
   "点击生成 64 位随机密钥，或输入至少 32 个字符":
     "Generate a 64-character random key, or enter at least 32 characters",
   生成: "Generate",
+  终端: "Terminal",
+  "项目终端：{name}": "Project Terminal: {name}",
+  选择容器: "Select container",
+  连接: "Connect",
+  重新连接: "Reconnect",
+  断开: "Disconnect",
+  加载容器失败: "Failed to load containers.",
   角色: "Roles",
   部署与回滚记录: "Deployment and rollback records",
   "配置钉钉、飞书、企业微信 Webhook；签名密钥仅用于服务端发送通知":

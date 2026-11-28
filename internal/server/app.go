@@ -60,6 +60,8 @@ func (app *App) Routes() http.Handler {
 	router.Handle("PUT /api/teams/{id}", app.requireAuth(app.requireAdmin(http.HandlerFunc(app.updateTeam))))
 	router.Handle("DELETE /api/teams/{id}", app.requireAuth(app.requireAdmin(http.HandlerFunc(app.deleteTeam))))
 	router.Handle("GET /api/nodes", app.requireAuth(http.HandlerFunc(app.nodes)))
+	router.Handle("GET /api/projects/{id}/containers", app.requireAuth(http.HandlerFunc(app.projectContainers)))
+	router.Get("/api/projects/{id}/terminal", app.projectTerminal)
 	router.Handle("POST /api/nodes", app.requireAuth(app.requireAdmin(http.HandlerFunc(app.createNode))))
 	router.Handle("PUT /api/nodes/{id}", app.requireAuth(app.requireAdmin(http.HandlerFunc(app.updateNode))))
 	router.Handle("DELETE /api/nodes/{id}", app.requireAuth(app.requireAdmin(http.HandlerFunc(app.deleteNode))))
