@@ -28,6 +28,10 @@ type NodeHealthResponse struct {
 	Version string `json:"version"`
 }
 
+type NodeRotateKeyRequest struct {
+	APIKey string `json:"api_key"`
+}
+
 type NodeClient struct {
 	client *http.Client
 }
@@ -90,4 +94,37 @@ func (client *NodeClient) Health(ctx context.Context, endpoint, apiKey string) (
 		return NodeHealthResponse{}, fmt.Errorf("invalid node status %q", response.Status)
 	}
 	return response, nil
+}
+
+func (client *NodeClient) RotateKey(ctx context.Context, endpoint, currentAPIKey, nextAPIKey string) error {
+	body, err := json.Marshal(NodeRotateKeyRequest{APIKey: nextAPIKey})
+	if err != nil {
+		return err
+	}
+	httpRequest, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint+"/api/rotate-key", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	httpRequest.Header.Set("Content-Type", "application/json")
+	httpRequest.Header.Set("Authorization", "Bearer "+currentAPIKey)
+
+	httpResponse, err := client.client.Do(httpRequest)
+	if err != nil {
+		return err
+	}
+	defer httpResponse.Body.Close()
+	if httpResponse.StatusCode != http.StatusOK {
+		return fmt.Errorf("node returned %d", httpResponse.StatusCode)
+	}
+
+	var response struct {
+		Rotated bool `json:"rotated"`
+	}
+	if err := json.NewDecoder(httpResponse.Body).Decode(&response); err != nil {
+		return fmt.Errorf("decode node response: %w", err)
+	}
+	if !response.Rotated {
+		return fmt.Errorf("node did not rotate api key")
+	}
+	return nil
 }

@@ -49,6 +49,9 @@ export default {
   编辑: "Edit",
   "节点 API Key": "Node API Key",
   "节点 API Key（留空则不修改）": "Node API Key (leave empty to keep)",
+  "点击生成 64 位随机密钥，或输入至少 32 个字符":
+    "Generate a 64-character random key, or enter at least 32 characters",
+  生成: "Generate",
   角色: "Roles",
   部署与回滚记录: "Deployment and rollback records",
   "配置钉钉、飞书、企业微信 Webhook；签名密钥仅用于服务端发送通知":

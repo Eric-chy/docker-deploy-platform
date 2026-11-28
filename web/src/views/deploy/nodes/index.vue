@@ -110,6 +110,14 @@ async function handleDelete(row: Node) {
   }
 }
 
+function generateApiKey() {
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  form.apiKey = Array.from(bytes, byte =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
 onMounted(loadData);
 </script>
 
@@ -179,7 +187,18 @@ onMounted(loadData);
             : $tt('节点 API Key（留空则不修改）')
         "
       >
-        <el-input v-model="form.apiKey" show-password type="password" />
+        <el-input
+          v-model="form.apiKey"
+          show-password
+          type="password"
+          :placeholder="$tt('点击生成 64 位随机密钥，或输入至少 32 个字符')"
+        >
+          <template #append>
+            <el-button @click="generateApiKey">
+              {{ $tt("生成") }}
+            </el-button>
+          </template>
+        </el-input>
       </el-form-item>
       <el-button
         native-type="submit"

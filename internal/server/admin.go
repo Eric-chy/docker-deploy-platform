@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -179,6 +180,32 @@ func (app *App) updateNode(w http.ResponseWriter, r *http.Request) {
 	if request.APIKey != "" && len(request.APIKey) < 32 {
 		httpx.Error(w, http.StatusBadRequest, "invalid node api key")
 		return
+	}
+	if request.APIKey != "" {
+		node, err := app.getNode(r.Context(), id)
+		if errors.Is(err, sql.ErrNoRows) {
+			httpx.Error(w, http.StatusNotFound, "node not found")
+			return
+		}
+		if err != nil {
+			app.serverError(w, err)
+			return
+		}
+		currentAPIKey, err := DecryptSecret(app.config.SecretEncryptionKey, node.Secret)
+		if err != nil {
+			app.serverError(w, err)
+			return
+		}
+		if currentAPIKey != request.APIKey {
+			rotationError := NewNodeClient().RotateKey(r.Context(), node.Address, currentAPIKey, request.APIKey)
+			if rotationError != nil {
+				recoveryError := NewNodeClient().RotateKey(r.Context(), node.Address, request.APIKey, request.APIKey)
+				if recoveryError != nil {
+					httpx.Error(w, http.StatusBadGateway, fmt.Sprintf("node api key rotation failed: %v", rotationError))
+					return
+				}
+			}
+		}
 	}
 
 	secretEncrypted := ""
